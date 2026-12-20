@@ -16,3 +16,6 @@ node_modules/
 
 # Demo recordings (large)
 *.mp4
+
+# Editor settings (local only)
+.vscode/
