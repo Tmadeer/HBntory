@@ -11,9 +11,10 @@ from .services.products_client import ProductsClient
 def create_app(config_object: type | None = None) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_object or Config)
-    if not app.config.get("SECRET_KEY"):
+    secret = app.config.get("SECRET_KEY") or ""
+    if not secret or "change-me" in secret.lower():
         raise RuntimeError(
-            "SECRET_KEY is not set. Put a random value in backoffice/.env "
+            "SECRET_KEY is not set (or is still a change-me placeholder). Put a random value in .env "
             '(python -c "import secrets; print(secrets.token_hex(32))").'
         )
 

@@ -61,12 +61,21 @@ class SeedReport:
         (self.created if was_created else self.existing)[kind] += 1
 
 
+# Placeholder text from old copies of .env.example. A password containing it is public.
+PLACEHOLDER_MARK = "change-me"
+
+
 def _required_password(env: dict[str, str], name: str) -> str:
     value = env.get(name, "")
     if len(value) < MIN_PASSWORD_LENGTH:
         raise SeedConfigError(
             f"{name} must be set (in .env or the environment) to at least "
             f"{MIN_PASSWORD_LENGTH} characters."
+        )
+    if PLACEHOLDER_MARK in value.lower():
+        raise SeedConfigError(
+            f'{name} still contains the "{PLACEHOLDER_MARK}" placeholder. '
+            "Put your own password in .env."
         )
     return value
 

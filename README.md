@@ -99,10 +99,12 @@ flowchart LR
    Copy-Item .env.example .env
    ```
 
-   القيم التجريبية في `.env.example` تكفي للتجربة على جهازك. لأي استخدام مشترك، غيّر كل قيمة فيها `change-me`:
+   افتح `.env` وعبّ **كل القيم الفاضية** بقيم من اختيارك. ما فيه كلمات مرور جاهزة، عشان ما تكون كلمة مرور منشورة على GitHub:
    - `POSTGRES_PASSWORD` و`DB_READONLY_PASSWORD`: قاعدة البيانات.
    - `BACKOFFICE_SECRET_KEY`: توقيع الـsession.
-   - `ADMIN_PASSWORD` و`DEMO_USER_PASSWORD`: كلمات مرور الحسابات التجريبية، 8 أحرف على الأقل.
+   - `ADMIN_PASSWORD` و`DEMO_USER_PASSWORD`: كلمات مرور الحسابات التجريبية، 8 أحرف على الأقل. **هذي اللي تدخل فيها لوحة الموظفين.**
+
+   لو نسيت قيمة، `docker compose up` يوقف برسالة واضحة باسمها (`set ADMIN_PASSWORD in .env`). ولو فيها كلمة `change-me` من نسخة قديمة، الـseed والـbackoffice يرفضونها.
 
    ملف `.env` لا يُرفع إلى git. ولتوليد قيمة عشوائية:
 

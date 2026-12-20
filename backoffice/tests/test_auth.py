@@ -116,6 +116,17 @@ def test_app_refuses_to_start_without_secret_key():
         create_app(NoSecret)
 
 
+def test_app_refuses_the_change_me_secret_key():
+    from app import create_app
+    from app.config import TestConfig
+
+    class PlaceholderSecret(TestConfig):
+        SECRET_KEY = "change-me-secret-key"
+
+    with pytest.raises(RuntimeError, match="change-me"):
+        create_app(PlaceholderSecret)
+
+
 # --- logout --------------------------------------------------------------------------------
 
 

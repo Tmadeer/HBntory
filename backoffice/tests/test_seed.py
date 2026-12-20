@@ -57,6 +57,14 @@ def test_seed_requires_passwords_from_env(session, missing):
     assert count(session, User) == 0
 
 
+@pytest.mark.parametrize("name", ["ADMIN_PASSWORD", "DEMO_USER_PASSWORD"])
+def test_seed_rejects_the_change_me_placeholder(session, name):
+    env = {**ENV, name: "change-me-admin"}
+    with pytest.raises(SeedConfigError, match="change-me"):
+        run_seed(session, env)
+    assert count(session, User) == 0
+
+
 def test_seed_supports_the_which_branch_question(session):
     run_seed(session, ENV)
     order = {"HB-LAP-1001": 3, "HB-MON-2101": 2, "HB-KBD-4101": 4}
