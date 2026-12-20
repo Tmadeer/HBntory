@@ -1,0 +1,18 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local databases
+instance/
+*.db
+
+# Node (presentation builder)
+node_modules/
+
+# Demo recordings (large)
+*.mp4

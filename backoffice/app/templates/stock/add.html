@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import api_banner %}
+{% block title %}إضافة مخزون{% endblock %}
+{% block content %}
+<h1>إضافة مخزون إلى فرع {{ current_user.branch.name }}</h1>
+{{ api_banner(catalog) }}
+
+{% if catalog.available %}
+<form method="get" class="searchbar" role="search">
+  <label for="q" class="sr-only">بحث في الكتالوج</label>
+  <input type="search" id="q" name="q" value="{{ q }}" placeholder="صفِّ القائمة بالـSKU أو الاسم" maxlength="64">
+  <button type="submit">تصفية</button>
+  {% if q %}<a href="{{ url_for('stock.add') }}">عرض الكل</a>{% endif %}
+</form>
+
+<form method="post" class="card" novalidate>
+  {{ form.csrf_token }}
+  <label for="sku">المنتج ({{ products|length }} في الكتالوج، بدون المنتجات المتوقفة)</label>
+  <select id="sku" name="sku" dir="ltr" required {% if products|length > 1 %}size="{{ [products|length, 10]|min }}"{% endif %}>
+    {% for p in products %}
+      <option value="{{ p.sku }}" {% if form.sku.data == p.sku or products|length == 1 %}selected{% endif %}>
+        {{ p.sku }} | {{ p.name }} | {{ p.category }}{% if p.unit_price is not none %} | {{ "%.2f"|format(p.unit_price) }} {{ p.currency or "" }}{% endif %}
+      </option>
+    {% endfor %}
+  </select>
+  {% for error in form.sku.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  {% if not products %}<p class="muted">لا توجد منتجات تطابق "{{ q }}".</p>{% endif %}
+
+  <label for="quantity">{{ form.quantity.label.text }}</label>
+  {{ form.quantity(id="quantity", type="number", min=1, step=1, inputmode="numeric") }}
+  {% for error in form.quantity.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+  {{ form.submit(class="primary") }}
+</form>
+{% else %}
+<section class="card">
+  <p>الإضافة غير متاحة الآن: لازم نتأكد من المنتج في الكتالوج (موجود وغير متوقف) قبل إضافة أي مخزون. حاول بعد قليل.</p>
+  <a href="{{ url_for('stock.withdraw') }}">السحب ما زال متاحاً</a>
+</section>
+{% endif %}
+{% endblock %}

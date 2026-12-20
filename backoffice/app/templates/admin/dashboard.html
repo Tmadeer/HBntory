@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}لوحة الأدمن{% endblock %}
+{% block content %}
+<h1>لوحة الأدمن</h1>
+<p class="muted">الأدمن يدير المستخدمين فقط، ولا يدير المخزون.</p>
+
+<section class="card">
+  <div class="card-head">
+    <h2>المستخدمون النشطون حسب الفرع</h2>
+    <div class="actions">
+      <a class="button" href="{{ url_for('admin.create_user') }}">مستخدم جديد</a>
+      <a class="button secondary" href="{{ url_for('admin.users') }}">كل المستخدمين</a>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>الفرع</th><th>عدد المستخدمين</th></tr></thead>
+    <tbody>
+      {% for name, count in per_branch %}
+        <tr><td>{{ name }}</td><td>{{ count }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">المستخدمون المحذوفون: {{ deleted }}{% if deleted %} (<a href="{{ url_for('admin.users', show_deleted=1) }}">عرضهم</a>){% endif %}</p>
+</section>
+{% endblock %}

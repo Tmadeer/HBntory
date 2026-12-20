@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import api_banner, price, product_name %}
+{% block title %}استعلام{% endblock %}
+{% block content %}
+<h1>استعلام عن كمية منتج في فرع {{ current_user.branch.name }}</h1>
+{{ api_banner(catalog) }}
+
+<form method="get" class="searchbar" role="search">
+  <label for="q" class="sr-only">بحث</label>
+  <input type="search" id="q" name="q" value="{{ q }}" placeholder="SKU أو جزء من اسم المنتج، مثل HB-LAP أو Laptop" maxlength="64" autofocus>
+  <button type="submit">بحث</button>
+</form>
+
+{% if q %}
+<section class="card">
+  {% if catalog and not catalog.available %}
+    <p class="muted">البحث بالاسم غير متاح الآن، والنتائج مبنية على الـSKU فقط.</p>
+  {% endif %}
+  <h2>النتائج لـ "{{ q }}" ({{ results|length }})</h2>
+  <table>
+    <thead><tr><th>SKU</th><th>المنتج</th><th>السعر</th><th>الكمية في فرعك</th></tr></thead>
+    <tbody>
+      {% for r in results %}
+        <tr>
+          <td dir="ltr" class="sku">{{ r.sku }}</td>
+          <td>{{ product_name(r.product, r.sku) }}</td>
+          <td>{{ price(r.product) }}</td>
+          <td class="qty">{% if r.quantity %}{{ r.quantity }}{% else %}<span class="muted">0 (غير متوفر في فرعك)</span>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">لا توجد نتائج.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

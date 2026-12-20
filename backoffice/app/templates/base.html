@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}{% if scope %} | {{ scope }}{% endif %} | HBntory</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">HBntory</span>
+    {% if current_user.is_authenticated %}
+      <span class="scope" data-testid="scope">{{ scope }}</span>
+      <nav aria-label="التنقل">
+        {% set endpoint = request.endpoint or '' %}
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin.dashboard') }}" {% if endpoint == 'admin.dashboard' %}aria-current="page"{% endif %}>اللوحة</a>
+          <a href="{{ url_for('admin.users') }}" {% if endpoint == 'admin.users' %}aria-current="page"{% endif %}>المستخدمون</a>
+          <a href="{{ url_for('admin.create_user') }}" {% if endpoint == 'admin.create_user' %}aria-current="page"{% endif %}>مستخدم جديد</a>
+        {% else %}
+          <a href="{{ url_for('stock.dashboard') }}" {% if endpoint == 'stock.dashboard' %}aria-current="page"{% endif %}>المخزون</a>
+          <a href="{{ url_for('stock.query') }}" {% if endpoint == 'stock.query' %}aria-current="page"{% endif %}>استعلام</a>
+          <a href="{{ url_for('stock.add') }}" {% if endpoint == 'stock.add' %}aria-current="page"{% endif %}>إضافة</a>
+          <a href="{{ url_for('stock.withdraw') }}" {% if endpoint == 'stock.withdraw' %}aria-current="page"{% endif %}>سحب</a>
+        {% endif %}
+      </nav>
+      <div class="who">
+        <span>{{ current_user.username }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link">تسجيل الخروج</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

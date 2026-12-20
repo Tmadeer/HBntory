@@ -1,0 +1,12 @@
+# Opt-in: publish PostgreSQL on 127.0.0.1 for psql, running services outside Docker, and the
+# backoffice integration tests (ADR-017). Not used for normal runs or the demo.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dbport.yml up -d db   # open 5432
+#   docker compose up -d db                                                      # close it again
+#
+# While it is published, any container with outbound network access (ai_service too) can open a
+# connection to the database port, so close it again when you are done.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>اسأل HBntory</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>اسأل <bdi>HBntory</bdi></h1>
+    <p>اسأل عن منتجاتنا ومخزون فروعنا. كل سؤال يُجاب لوحده.</p>
+  </header>
+
+  <main class="chat">
+    <section id="conversation" class="conversation" aria-live="polite" aria-label="المحادثة">
+      <p class="empty" id="empty-hint">ابدأ بكتابة سؤالك تحت، أو اختر أحد الأمثلة.</p>
+    </section>
+
+    <div id="status" class="status" role="status" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="status-text">جاري البحث في المنتجات والمخزون…</span>
+      <span class="elapsed"><span id="elapsed">0</span> ث</span>
+      <button type="button" id="cancel-btn" class="secondary">إلغاء</button>
+    </div>
+
+    <section class="examples" aria-label="أمثلة أسئلة">
+      <span class="examples-title">أمثلة:</span>
+      <button type="button" class="example" data-question="أعطني تفاصيل HB-LAP-1001">تفاصيل منتج</button>
+      <button type="button" class="example" data-question="أي فرع فيه SSD 1TB؟">أي فرع فيه منتج</button>
+      <button type="button" class="example" data-question="وش المنتجات في فرع جدة؟">منتجات فرع</button>
+      <button type="button" class="example" data-question="وش اللي قرب يخلص في فرع الرياض؟">قرب يخلص</button>
+      <button type="button" class="example" data-question="أبغى 3 من HB-LAP-1001 و 2 من HB-MON-2101 و 4 من HB-KBD-4101، أي فرع أزور؟">قائمة مشتريات</button>
+    </section>
+
+    <form id="ask-form" class="ask-form" novalidate>
+      <label for="question" class="sr-only">سؤالك</label>
+      <textarea id="question" name="question" rows="2" maxlength="500" dir="auto"
+                placeholder="مثال: أي فرع فيه الماوس اللاسلكي؟" autocomplete="off" required></textarea>
+      <div class="form-row">
+        <span id="counter" class="counter" aria-live="polite">0 / 500</span>
+        <span class="hint">Enter للإرسال، وShift+Enter لسطر جديد</span>
+        <button type="submit" id="ask-btn" class="primary">اسأل</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    الردود يكتبها مساعد ذكاء اصطناعي من بيانات المتجر فقط، وقد يأخذ الرد من 20 ثانية إلى دقيقتين.
+  </footer>
+
+  <noscript><p class="noscript">هذه الصفحة تحتاج تفعيل JavaScript.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import api_banner, price, product_name %}
+{% block title %}مخزون الفرع{% endblock %}
+{% block content %}
+<h1>مخزون فرع {{ current_user.branch.name }}</h1>
+{{ api_banner(catalog) }}
+
+<form method="get" action="{{ url_for('stock.query') }}" class="searchbar" role="search">
+  <label for="q" class="sr-only">بحث</label>
+  <input type="search" id="q" name="q" placeholder="ابحث بالـSKU أو باسم المنتج" maxlength="64">
+  <button type="submit">استعلام</button>
+</form>
+
+<section class="card">
+  <div class="card-head">
+    <h2>المنتجات المتوفرة ({{ items|length }})</h2>
+    <div class="actions">
+      <a class="button" href="{{ url_for('stock.add') }}">إضافة مخزون</a>
+      <a class="button secondary" href="{{ url_for('stock.withdraw') }}">سحب مخزون</a>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>SKU</th><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>الكمية</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td dir="ltr" class="sku">{{ item.stock.product_sku }}</td>
+          <td>{{ product_name(item.product, item.stock.product_sku) }}</td>
+          <td>{{ item.product.category if item.product else '-' }}</td>
+          <td>{{ price(item.product) }}</td>
+          <td class="qty">{{ item.stock.quantity }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">لا يوجد مخزون في فرعك. <a href="{{ url_for('stock.add') }}">أضف أول منتج</a>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if out_of_stock %}<p class="muted">{{ out_of_stock }} منتج نفدت كميته ولا يظهر هنا.</p>{% endif %}
+</section>
+{% endblock %}

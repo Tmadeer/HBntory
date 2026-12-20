@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>تسجيل الدخول</h1>
+  <form method="post" novalidate>
+    {{ form.csrf_token }}
+    <label for="username">{{ form.username.label.text }}</label>
+    {{ form.username(id="username", autocomplete="username", autofocus=true) }}
+    <label for="password">{{ form.password.label.text }}</label>
+    {{ form.password(id="password", autocomplete="current-password") }}
+    {{ form.submit(class="primary") }}
+  </form>
+</section>
+{% endblock %}

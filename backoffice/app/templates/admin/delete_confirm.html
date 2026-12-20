@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}حذف {{ user.username }}{% endblock %}
+{% block content %}
+<h1>تأكيد حذف المستخدم</h1>
+<section class="card narrow-wide">
+  {% if user.is_admin %}
+    <p>لا يمكن حذف حساب الأدمن.</p>
+    <a href="{{ url_for('admin.users') }}">رجوع</a>
+  {% elif not user.is_active %}
+    <p>المستخدم {{ user.username }} محذوف أصلاً.</p>
+    <a href="{{ url_for('admin.users', show_deleted=1) }}">رجوع</a>
+  {% else %}
+    <p>هل تريد حذف <strong dir="ltr">{{ user.username }}</strong> من فرع {{ user.branch.name }}؟</p>
+    <ul>
+      <li>لن يستطيع تسجيل الدخول، وأي جلسة مفتوحة له تنتهي.</li>
+      <li>مخزون الفرع لا يتغير.</li>
+      <li>الحذف ناعم (soft delete): يبقى السجل، ويمكن استرجاعه لاحقاً.</li>
+    </ul>
+    <form method="post">
+      {{ form.csrf_token }}
+      <button type="submit" class="danger-button">نعم، احذف المستخدم</button>
+      <a href="{{ url_for('admin.users') }}">إلغاء</a>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

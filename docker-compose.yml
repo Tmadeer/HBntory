@@ -1,0 +1,226 @@
+# HBntory: the whole system (docs/ARCHITECTURE.md). `docker compose up -d` starts every service;
+# only the AI model (Ollama) runs on the host: see README.md.
+# All settings and passwords come from .env (copy .env.example to .env first).
+#
+#   docker compose up -d --build     start / rebuild
+#   docker compose ps                status + health
+#   docker compose logs -f <service> follow logs
+#   docker compose down              stop (data kept in the pgdata volume)
+
+name: hbntory
+
+services:
+  # --- External Product API (provided, read-only; never edit external/products-api) -------
+  external-products-api:
+    build:
+      context: ./external/products-api
+    image: hbntory/external-products-api:local
+    environment:
+      HBN_PRODUCTS_PORT: "5000"
+      HBN_PRODUCTS_LATENCY_MS: "${PRODUCTS_API_LATENCY_MS:-0}"
+    ports:
+      - "127.0.0.1:${PRODUCTS_API_HOST_PORT:-5001}:5000"
+    healthcheck:
+      # The image has no curl: use the Python already inside it.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:5000/health', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - backend_net
+    restart: unless-stopped
+
+  # --- PostgreSQL (ADR-005) ---------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:?set POSTGRES_DB in .env}"
+      POSTGRES_USER: "${POSTGRES_USER:?set POSTGRES_USER in .env}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
+      # Read by db/init/01-readonly-role.sh (role for product_mcp_server, ADR-004).
+      DB_READONLY_USER: "${DB_READONLY_USER:?set DB_READONLY_USER in .env}"
+      DB_READONLY_PASSWORD: "${DB_READONLY_PASSWORD:?set DB_READONLY_PASSWORD in .env}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs only when the pgdata volume is empty (first start).
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    # Not published on the host by default (ADR-017): Docker lets any container reach a published
+    # port, which would give ai_service a route to the database. For psql, local development and
+    # the backoffice integration tests, publish it on demand:
+    #   docker compose -f docker-compose.yml -f docker-compose.dbport.yml up -d db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - backend_net
+    restart: unless-stopped
+
+  # --- Product MCP server (Task 4, docs/MCP.md) ---------------------------------------------
+  # MCP over Streamable HTTP: http://product-mcp-server:8002/mcp inside compose,
+  # http://localhost:8002/mcp from your machine. Read-only DB login (ADR-004).
+  product_mcp_server:
+    build:
+      context: ./product_mcp_server
+    image: hbntory/product-mcp-server:local
+    environment:
+      PRODUCT_API_URL: "http://external-products-api:5000"
+      PRODUCT_API_CONNECT_TIMEOUT_S: "2"
+      PRODUCT_API_READ_TIMEOUT_S: "5"
+      DB_HOST: "db"
+      DB_PORT: "5432"
+      POSTGRES_DB: "${POSTGRES_DB:?set POSTGRES_DB in .env}"
+      DB_READONLY_USER: "${DB_READONLY_USER:?set DB_READONLY_USER in .env}"
+      DB_READONLY_PASSWORD: "${DB_READONLY_PASSWORD:?set DB_READONLY_PASSWORD in .env}"
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8002"
+      # Host headers accepted (DNS-rebinding protection of the MCP SDK).
+      MCP_ALLOWED_HOSTS: "product-mcp-server:*,product_mcp_server:*,localhost:*,127.0.0.1:*"
+    networks:
+      # The only service on both networks: it reads the database (backend_net) and serves
+      # read-only tools to ai_service (ai_net). See ADR-017.
+      backend_net: {}
+      ai_net:
+        aliases:
+          - product-mcp-server   # DNS-safe name used by ai-service
+    ports:
+      - "127.0.0.1:${MCP_HOST_PORT:-8002}:8002"
+    depends_on:
+      db:
+        condition: service_healthy
+      external-products-api:
+        condition: service_started   # the MCP must start (and report errors) even if the API is down
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8002/health', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # --- AI Query Service (Task 5, docs/AI_SERVICE.md) ---------------------------------------
+  # POST /api/ask. The model runs on the host (Ollama) or in the cloud (Groq, Anthropic), see .env.
+  ai_service:
+    build:
+      context: ./ai_service
+    image: hbntory/ai-service:local
+    environment:
+      LLM_PROVIDER: "${LLM_PROVIDER:-ollama}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen3:8b}"
+      OLLAMA_THINK: "${OLLAMA_THINK:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      ANTHROPIC_MODEL: "${ANTHROPIC_MODEL:-claude-haiku-5-5}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_MODEL: "${GROQ_MODEL:-qwen/qwen3.8-27b}"
+      GROQ_MAX_TOKENS: "${GROQ_MAX_TOKENS:-700}"
+      MCP_SERVER_URL: "http://product-mcp-server:8002/mcp"
+      AGENT_MAX_TOOL_CALLS: "${AGENT_MAX_TOOL_CALLS:-8}"
+      AGENT_TIMEOUT_S: "${AGENT_TIMEOUT_S:-240}"
+      AI_DEBUG: "${AI_DEBUG:-false}"
+      CORS_ALLOWED_ORIGINS: "http://localhost:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach Ollama on the host (Linux too)
+    networks:
+      # ai_net only: no route to db or backoffice. Internet (Groq) and the host (Ollama, via
+      # host.docker.internal) still work: a non-internal bridge network has outbound access.
+      ai_net:
+        aliases:
+          - ai-service
+    ports:
+      - "127.0.0.1:${AI_SERVICE_HOST_PORT:-8001}:8001"
+    depends_on:
+      product_mcp_server:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8001/health', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # --- Client Web Interface (Task 6, docs/CLIENT_WEB.md) -------------------------------------
+  # Static page on http://localhost:8080. It calls ai_service directly (CORS allows :8080);
+  # it has no dependency on it, so the page loads (and shows a clear error) even if the AI is down.
+  client_web:
+    image: nginx:alpine
+    volumes:
+      - ./client_web/static:/usr/share/nginx/html:ro
+      - ./client_web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${CLIENT_WEB_HOST_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - web_net
+    restart: unless-stopped
+
+  # --- Backoffice (Tasks 1-3, docs/BACKOFFICE.md) -------------------------------------------
+  # Staff web app (Flask + Jinja2) served by gunicorn on http://localhost:8000.
+  # On start: applies migrations, seeds demo data if the database is empty (passwords from .env).
+  backoffice:
+    build:
+      context: ./backoffice
+    image: hbntory/backoffice:local
+    environment:
+      SECRET_KEY: "${BACKOFFICE_SECRET_KEY:?set BACKOFFICE_SECRET_KEY in .env}"
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
+      DB_READONLY_USER: "${DB_READONLY_USER}"
+      PRODUCT_API_URL: "http://external-products-api:5000"
+      PRODUCT_API_CONNECT_TIMEOUT_S: "2"
+      PRODUCT_API_READ_TIMEOUT_S: "5"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}"
+      DEMO_USER_PASSWORD: "${DEMO_USER_PASSWORD:?set DEMO_USER_PASSWORD in .env}"
+    ports:
+      - "127.0.0.1:${BACKOFFICE_HOST_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      external-products-api:
+        condition: service_started   # stock pages work (SKU + quantity) even if the API is down
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - backend_net
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+# Two separate networks (ADR-017): the AI service cannot reach the database at all.
+#   backend_net: db, backoffice, external-products-api, product_mcp_server
+#   ai_net:      ai_service, product_mcp_server   (product_mcp_server is the only bridge)
+#   web_net:     client_web alone (static files; the browser calls ai_service directly)
+networks:
+  backend_net:
+  ai_net:
+  web_net:

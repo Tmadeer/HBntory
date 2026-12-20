@@ -1,0 +1,20 @@
+{% macro field(f, ltr=false) -%}
+  <label for="{{ f.id }}">{{ f.label.text }}</label>
+  {% if ltr %}{{ f(dir="ltr", **kwargs) }}{% else %}{{ f(**kwargs) }}{% endif %}
+  {% for error in f.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+{%- endmacro %}
+
+{% macro api_banner(catalog) -%}
+  {% if catalog is not none and not catalog.available %}
+    <div class="flash flash-warning" role="status" data-testid="api-down">{{ catalog.error }}</div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro price(product) -%}
+  {% if product and product.unit_price is not none %}<span dir="ltr">{{ "%.2f"|format(product.unit_price) }} {{ product.currency or '' }}</span>{% else %}-{% endif %}
+{%- endmacro %}
+
+{% macro product_name(product, sku) -%}
+  {% if product %}<bdi dir="ltr">{{ product.name }}</bdi>{% if product.discontinued %} <span class="badge">متوقف</span>{% endif %}
+  {%- else %}<span class="muted">غير متوفر</span>{% endif %}
+{%- endmacro %}

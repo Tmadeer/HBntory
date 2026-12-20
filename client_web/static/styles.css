@@ -1,0 +1,75 @@
+:root {
+  --bg: #f4f6f9; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e1e5ea;
+  --accent: #1f5fbf; --accent-soft: #e8f0fc; --user: #1f5fbf; --error-bg: #fdecec; --error-line: #f1b5b5;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; display: flex; flex-direction: column; min-height: 100vh;
+  font-family: system-ui, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.site-header { background: #1d2330; color: #fff; padding: 1rem 1.25rem; }
+.site-header h1 { margin: 0; font-size: 1.4rem; }
+.site-header p { margin: .25rem 0 0; color: #c8d1e0; font-size: .95rem; }
+
+.chat { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
+
+.conversation { flex: 1; display: flex; flex-direction: column; gap: .75rem; min-height: 40vh; }
+.empty { color: var(--muted); text-align: center; margin-top: 3rem; }
+
+.msg { max-width: 88%; padding: .7rem .9rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.msg-user { align-self: flex-start; background: var(--user); color: #fff; border-color: var(--user); }
+.msg-bot { align-self: flex-end; }
+.msg-error { align-self: flex-end; background: var(--error-bg); border-color: var(--error-line); }
+.who { font-size: .8rem; font-weight: 700; opacity: .8; margin-bottom: .2rem; }
+.text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.text bdi.nowrap { white-space: nowrap; }
+.meta { font-size: .75rem; opacity: .7; margin-top: .35rem; }
+.msg details { margin-top: .4rem; font-size: .8rem; color: var(--muted); }
+.msg details ul { margin: .3rem 0 0; padding-inline-start: 1.1rem; font-family: ui-monospace, Consolas, monospace; text-align: left; }
+.msg .retry { margin-top: .5rem; }
+
+.status {
+  display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem; border-radius: 10px;
+  background: var(--accent-soft); border: 1px solid #c4d6f3; color: #193f7a;
+}
+.status[hidden] { display: none; }
+.status .elapsed { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  border: 3px solid #b9cdef; border-top-color: var(--accent); animation: spin .9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.examples-title { color: var(--muted); font-size: .9rem; }
+
+.ask-form { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .6rem; }
+.ask-form textarea {
+  width: 100%; resize: vertical; min-height: 3rem; border: 1px solid var(--line); border-radius: 8px;
+  padding: .55rem .65rem; font: inherit; color: inherit; background: #fff;
+}
+.ask-form textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.form-row { display: flex; align-items: center; gap: .75rem; margin-top: .45rem; }
+.counter { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.counter.near-limit { color: #b42318; font-weight: 700; }
+.hint { font-size: .75rem; color: var(--muted); }
+.form-row .primary { margin-inline-start: auto; }
+
+button { font: inherit; cursor: pointer; border-radius: 8px; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+.primary { background: var(--accent); color: #fff; border: 0; padding: .5rem 1.4rem; font-weight: 700; }
+.secondary, .example { background: #fff; color: var(--accent); border: 1px solid #c4d6f3; padding: .3rem .8rem; }
+.example:hover:not(:disabled), .secondary:hover:not(:disabled) { background: var(--accent-soft); }
+
+.site-footer { text-align: center; color: var(--muted); font-size: .8rem; padding: .75rem 1rem 1.25rem; }
+.noscript { text-align: center; color: #b42318; }
+
+@media (max-width: 560px) {
+  .msg { max-width: 100%; }
+  .hint { display: none; }
+}

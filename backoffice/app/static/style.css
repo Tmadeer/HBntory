@@ -1,0 +1,47 @@
+:root { --bg: #f5f6f8; --card: #fff; --text: #1d2330; --muted: #6b7280; --line: #e3e6ea; --accent: #1f5fbf; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); }
+.topbar { display: flex; gap: 1.5rem; align-items: center; padding: .75rem 1.5rem; background: #1d2330; color: #fff; }
+.topbar a { color: #dfe7f5; text-decoration: none; margin-inline-end: 1rem; }
+.topbar .brand { font-weight: 700; }
+.topbar .who { margin-inline-start: auto; display: flex; gap: .75rem; align-items: center; }
+main { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+.card.narrow { max-width: 380px; margin-inline: auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+h1 { font-size: 1.35rem; margin-top: 0; } h2 { font-size: 1.1rem; margin-top: 0; }
+label { display: block; margin: .75rem 0 .25rem; font-size: .9rem; }
+input[type=text], input[type=password], input[type=number] { width: 100%; padding: .5rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+button, input[type=submit] { font: inherit; cursor: pointer; }
+.primary { margin-top: 1rem; padding: .5rem 1rem; background: var(--accent); color: #fff; border: 0; border-radius: 6px; }
+.link { background: none; border: 0; color: #dfe7f5; text-decoration: underline; padding: 0; }
+.inline { display: inline; margin: 0; }
+table { width: 100%; border-collapse: collapse; } th, td { text-align: start; padding: .5rem; border-bottom: 1px solid var(--line); }
+.muted { color: var(--muted); font-size: .9rem; }
+.flash { padding: .6rem .9rem; border-radius: 6px; margin-bottom: 1rem; border: 1px solid; }
+.flash-error { background: #fdecec; border-color: #f3b4b4; } .flash-success { background: #e9f7ee; border-color: #a9dcb9; } .flash-info { background: #eaf1fb; border-color: #b6cdf0; }
+.topbar .scope { background: #2f3a52; padding: .2rem .6rem; border-radius: 4px; font-weight: 600; }
+.topbar nav a[aria-current="page"] { color: #fff; text-decoration: underline; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.actions { display: flex; gap: .5rem; }
+.button { display: inline-block; padding: .45rem .9rem; background: var(--accent); color: #fff; border-radius: 6px; text-decoration: none; font-size: .9rem; }
+.button.secondary { background: #eef2f8; color: var(--accent); border: 1px solid #cdd8ea; }
+.searchbar { display: flex; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+.searchbar input { flex: 1; padding: .5rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.searchbar button { padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+select { width: 100%; padding: .4rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.badge { font-size: .75rem; background: #fff3cd; border: 1px solid #f0d58a; padding: 0 .35rem; border-radius: 4px; }
+.flash-warning { background: #fff8e1; border-color: #f0d58a; }
+.field-error { color: #b42318; font-size: .85rem; margin: .25rem 0 0; }
+.hint { color: var(--muted); font-size: .8rem; margin: .25rem 0 0; }
+.status { padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; }
+.status.ok { background: #e9f7ee; color: #1a7f37; } .status.off { background: #fdecec; color: #b42318; }
+tr.deleted td { color: var(--muted); }
+.row-actions a, .row-actions button { margin-inline-end: .6rem; font-size: .9rem; }
+.danger { color: #b42318; }
+.danger-button { padding: .5rem 1rem; background: #b42318; color: #fff; border: 0; border-radius: 6px; margin-inline-end: .75rem; }
+.link-dark { background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 0; }
+.card.narrow-wide { max-width: 520px; }
+.sku { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; white-space: nowrap; }
+.qty { font-weight: 700; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

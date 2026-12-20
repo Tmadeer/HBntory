@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ 'تعديل ' ~ user.username if user else 'مستخدم جديد' }}{% endblock %}
+{% block content %}
+<h1>{{ 'تعديل المستخدم ' ~ user.username if user else 'إنشاء مستخدم فرع' }}</h1>
+
+<form method="post" class="card narrow-wide" novalidate>
+  {{ form.csrf_token }}
+  {{ field(form.username, ltr=true, autocomplete="off") }}
+  <p class="hint">من 3 إلى 64 حرفاً: حروف إنجليزية أو أرقام أو . _ -</p>
+
+  {% if form.password %}
+    {{ field(form.password, autocomplete="new-password") }}
+    {{ field(form.confirm, autocomplete="new-password") }}
+    <p class="hint">8 أحرف على الأقل.</p>
+  {% endif %}
+
+  {% if form.branch_id %}
+    {{ field(form.branch_id) }}
+  {% else %}
+    <p class="muted">حساب الأدمن لا يرتبط بأي فرع، ودوره لا يتغير.</p>
+  {% endif %}
+
+  {% if not user %}<p class="muted">الدور: مستخدم فرع (لا يمكن إنشاء أدمن ثانٍ).</p>{% endif %}
+
+  {{ form.submit(class="primary") }}
+  <a href="{{ url_for('admin.users') }}">إلغاء</a>
+  {% if user %}
+    <p><a href="{{ url_for('admin.change_password', user_id=user.id) }}">تغيير كلمة المرور</a></p>
+  {% endif %}
+</form>
+{% endblock %}

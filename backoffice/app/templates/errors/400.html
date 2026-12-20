@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}400{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>400: طلب غير صالح</h1>
+  <p>انتهت صلاحية النموذج أو رمز الحماية (CSRF) مفقود. ارجع للصفحة وحدّثها ثم أعد المحاولة.</p>
+  <p class="muted" dir="ltr">{{ reason }}</p>
+</section>
+{% endblock %}

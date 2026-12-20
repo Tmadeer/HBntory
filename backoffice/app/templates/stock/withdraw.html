@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import api_banner %}
+{% block title %}سحب مخزون{% endblock %}
+{% block content %}
+<h1>سحب مخزون من فرع {{ current_user.branch.name }}</h1>
+{{ api_banner(catalog) }}
+
+{% if items %}
+<form method="post" class="card" novalidate>
+  {{ form.csrf_token }}
+  <label for="sku">المنتج (من مخزون فرعك فقط)</label>
+  <select id="sku" name="sku" dir="ltr" required>
+    {% for item in items %}
+      <option value="{{ item.stock.product_sku }}" {% if form.sku.data == item.stock.product_sku %}selected{% endif %}>
+        {{ item.stock.product_sku }}{% if item.product %} | {{ item.product.name }}{% endif %} | المتوفر: {{ item.stock.quantity }}
+      </option>
+    {% endfor %}
+  </select>
+  {% for error in form.sku.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+  <label for="quantity">{{ form.quantity.label.text }}</label>
+  {{ form.quantity(id="quantity", type="number", min=1, step=1, inputmode="numeric") }}
+  {% for error in form.quantity.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  <p class="muted">لا يمكن سحب أكثر من الكمية المتوفرة.</p>
+
+  {{ form.submit(class="primary") }}
+</form>
+{% else %}
+<section class="card"><p class="muted">لا يوجد مخزون في فرعك للسحب منه.</p></section>
+{% endif %}
+{% endblock %}

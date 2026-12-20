@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}المستخدمون{% endblock %}
+{% block content %}
+<h1>إدارة المستخدمين</h1>
+
+<section class="card">
+  <div class="card-head">
+    <h2>{{ 'كل المستخدمين' if show_deleted else 'المستخدمون النشطون' }} ({{ users|length }})</h2>
+    <div class="actions">
+      {% if show_deleted %}
+        <a class="button secondary" href="{{ url_for('admin.users') }}">إخفاء المحذوفين</a>
+      {% else %}
+        <a class="button secondary" href="{{ url_for('admin.users', show_deleted=1) }}">عرض المحذوفين</a>
+      {% endif %}
+      <a class="button" href="{{ url_for('admin.create_user') }}">مستخدم جديد</a>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>اسم المستخدم</th><th>الدور</th><th>الفرع</th><th>الحالة</th><th>تاريخ الإنشاء</th><th>إجراءات</th></tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr class="{{ 'deleted' if not user.is_active }}">
+        <td dir="ltr">{{ user.username }}</td>
+        <td>{{ 'أدمن' if user.is_admin else 'مستخدم' }}</td>
+        <td>{{ user.branch.name if user.branch else '-' }}</td>
+        <td>{% if user.is_active %}<span class="status ok">نشط</span>{% else %}<span class="status off">محذوف</span>{% endif %}</td>
+        <td dir="ltr">{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td class="row-actions">
+          {% if user.is_active %}
+            <a href="{{ url_for('admin.edit_user', user_id=user.id) }}">تعديل</a>
+            <a href="{{ url_for('admin.change_password', user_id=user.id) }}">كلمة المرور</a>
+            {% if not user.is_admin %}<a href="{{ url_for('admin.delete_user', user_id=user.id) }}" class="danger">حذف</a>{% endif %}
+          {% else %}
+            <form method="post" action="{{ url_for('admin.restore_user', user_id=user.id) }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-dark">استرجاع</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
